@@ -67,7 +67,7 @@ function NoDataCard({ title }) {
       </div>
       <div style={{ display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center',
         height:300, gap:12, color:'#72777a' }}>
-        <div style={{ fontSize:40 }}>📭</div>
+        <i className="ti-email" style={{ fontSize:36, color:'#99abb4' }} />
         <div style={{ fontSize:14, fontWeight:600 }}>No Data Available</div>
         <div style={{ fontSize:12, color:'#99abb4' }}>This country has no energy data in the dataset.</div>
       </div>
@@ -205,7 +205,7 @@ function WorldVectorMap({ onCountrySelect }) {
         }
       }, 120)
     } catch (e) {
-      mapDiv.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#72777a;flex-direction:column;gap:8px;background:${colors.backgroundColor};border-radius:8px;border:1px solid ${colors.borderColor}"><div style="font-size:32px">🗺️</div><div>World Map</div></div>`
+      mapDiv.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#72777a;flex-direction:column;gap:8px;background:${colors.backgroundColor};border-radius:8px;border:1px solid ${colors.borderColor}"><i style="font-size:32px;font-family:'Themify',sans-serif" class="ti-map"></i><div>World Map</div></div>`
     }
   }
 
@@ -514,7 +514,7 @@ function EnergyMixDonut({ activeCountry }) {
   return (
     <div style={{ display:'flex', flexDirection:'column', height:'100%', padding:'18px 20px' }}>
       <div style={{ fontSize:11, fontWeight:700, color:'#99abb4', textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:12 }}>
-        🔋 Energy Mix Breakdown
+        <i className="ti-bar-chart" style={{ marginRight:6 }} /> Energy Mix Breakdown
       </div>
       <div style={{ fontSize:13, fontWeight:600, color:'#e0e6ed', marginBottom:16 }}>{country}</div>
 
@@ -550,29 +550,11 @@ function EnergyMixDonut({ activeCountry }) {
 }
 
 function EnergyRiskPanel({ activeCountry }) {
-  const country   = activeCountry || 'United States'
-  const [slide, setSlide]     = useState(0)   // 0 = risk, 1 = mix
-  const [paused, setPaused]   = useState(false)
-  const timerRef  = useRef(null)
-  const SLIDES    = 2
+  const country = activeCountry || 'United States'
+  const [slide, setSlide] = useState(0)   // 0 = risk, 1 = mix
+  const SLIDES = 2
 
-  // Auto-advance every 5s, pause on hover
-  useEffect(() => {
-    if (paused) { clearInterval(timerRef.current); return }
-    timerRef.current = setInterval(() => {
-      setSlide(s => (s + 1) % SLIDES)
-    }, 5000)
-    return () => clearInterval(timerRef.current)
-  }, [paused])
-
-  // Reset timer when slide changes manually
-  const goTo = (idx) => {
-    clearInterval(timerRef.current)
-    setSlide(idx)
-    if (!paused) {
-      timerRef.current = setInterval(() => setSlide(s => (s+1) % SLIDES), 5000)
-    }
-  }
+  const goTo = (idx) => setSlide(idx)
 
   const d = computeDeficit(country)
 
@@ -581,9 +563,8 @@ function EnergyRiskPanel({ activeCountry }) {
   if (!rows || !rows.length) {
     return (
       <div className="sv-card__stats"
-        onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
         style={{ display:'flex', flexDirection:'column', justifyContent:'center', alignItems:'center', gap:12, padding:'24px 20px' }}>
-        <div style={{ fontSize:40 }}>📭</div>
+        <i className="ti-email" style={{ fontSize:36, color:'#99abb4' }} />
         <div style={{ textAlign:'center' }}>
           <div style={{ fontWeight:700, fontSize:15, color:'#99abb4', marginBottom:6 }}>No Data</div>
           <div style={{ fontSize:12, color:'#72777a', lineHeight:1.5 }}>
@@ -597,8 +578,6 @@ function EnergyRiskPanel({ activeCountry }) {
   // ── Slide container ────────────────────────────────────────────────────────
   return (
     <div className="sv-card__stats"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
       style={{ padding:0, display:'flex', flexDirection:'column', position:'relative', overflow:'hidden' }}>
 
       {/* Slide wrapper — CSS transition on transform */}
@@ -652,10 +631,7 @@ function EnergyRiskPanel({ activeCountry }) {
           Next ›
         </button>
 
-        {/* Pause indicator */}
-        {paused && (
-          <span style={{ fontSize:9, color:'#72777a', position:'absolute', right:10 }}>⏸</span>
-        )}
+
       </div>
     </div>
   )
@@ -1519,13 +1495,13 @@ function GHGChart({ activeCountry }) {
                   const defRec = items.find(i => i.dataset.label.includes('Deficit'))
                   if (defRec && defRec.parsed.y != null) {
                     const delta = defRec.parsed.y - base.parsed.y
-                    return [`  ⚠ Extra emissions from fossil recs: +${delta.toFixed(2)} Mt CO₂`]
+                    return [`  ↑ Extra emissions from fossil recs: +${delta.toFixed(2)} Mt CO₂`]
                   }
                   // Surplus: show reduction achieved
                   const transRec = items.find(i => i.dataset.label.includes('Transition'))
                   if (transRec && transRec.parsed.y != null) {
                     const saved = base.parsed.y - transRec.parsed.y
-                    if (saved > 0) return [`  🌱 CO₂ saved by transition: -${saved.toFixed(2)} Mt CO₂`]
+                    if (saved > 0) return [`  ↓ CO₂ saved by transition: -${saved.toFixed(2)} Mt CO₂`]
                   }
                   return []
                 }
@@ -1730,11 +1706,11 @@ function EnergyRiskContent({ country, d }) {
         <div style={{ marginBottom:12 }}>
           <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:4 }}>
             <span style={{ fontSize:12, fontWeight:700, color:'#99abb4', textTransform:'uppercase', letterSpacing:'0.08em' }}>
-              🌱 Clean Transition
+              <i className="ti-stats-up" style={{ marginRight:5 }} /> Clean Transition
             </span>
             <span style={{ fontSize:10, fontWeight:700, color:'#37c936',
               background:'rgba(55,201,54,0.12)', padding:'2px 8px', borderRadius:10, border:'1px solid rgba(55,201,54,0.3)' }}>
-              Surplus ✅
+              Surplus <i className="ti-check" style={{ marginLeft:3 }} />
             </span>
           </div>
           <div style={{ fontSize:13, fontWeight:600, color:'#e0e6ed' }}>{country}</div>
@@ -1768,22 +1744,22 @@ function EnergyRiskContent({ country, d }) {
         <div style={{ marginBottom:12 }}>
           <div style={{ fontSize:11, fontWeight:600, color:'#99abb4', textTransform:'uppercase',
             letterSpacing:'0.07em', marginBottom:9 }}>Recommended Energy Shifts</div>
-          <TransBar label="Reduce Fossil"       color="#ef4444" value={fossilReduce}  icon="📉" isReduction={true}  />
-          <TransBar label="Increase Renewables" color="#37c936" value={renewIncrease} icon="🌱" isReduction={false} />
-          <TransBar label="Increase Nuclear"    color="#7774e7" value={nukeIncrease}  icon="⚛️" isReduction={false} />
+          <TransBar label="Reduce Fossil"       color="#ef4444" value={fossilReduce}  icon={<i className="ti-arrow-down" />} isReduction={true}  />
+          <TransBar label="Increase Renewables" color="#37c936" value={renewIncrease} icon={<i className="ti-stats-up" />} isReduction={false} />
+          <TransBar label="Increase Nuclear"    color="#7774e7" value={nukeIncrease}  icon={<i className="ti-bolt" />} isReduction={false} />
         </div>
 
         {/* GHG impact */}
         <div style={{ background:'rgba(15,154,238,0.07)', border:'1px solid rgba(15,154,238,0.2)',
           borderRadius:8, padding:'9px 11px', marginBottom:10 }}>
           <div style={{ fontSize:11, fontWeight:600, color:'#99abb4', textTransform:'uppercase',
-            letterSpacing:'0.07em', marginBottom:8 }}>🌍 GHG Emissions Impact</div>
+            letterSpacing:'0.07em', marginBottom:8 }}><i className="ti-map" style={{ marginRight:6 }} /> GHG Emissions Impact</div>
           <div style={{ display:'flex', justifyContent:'space-between', marginBottom:7 }}>
             <div style={{ textAlign:'center' }}>
               <div style={{ fontSize:15, fontWeight:800, color:'#ef4444' }}>{ghg.toFixed(0)} Mt</div>
               <div style={{ fontSize:9, color:'#99abb4' }}>Current</div>
             </div>
-            <div style={{ fontSize:18, color:'#37c936', alignSelf:'center' }}>→</div>
+            <i className="ti-arrow-right" style={{ fontSize:16, color:'#37c936', alignSelf:'center' }} />
             <div style={{ textAlign:'center' }}>
               <div style={{ fontSize:15, fontWeight:800, color:'#37c936' }}>{ghgNew.toFixed(0)} Mt</div>
               <div style={{ fontSize:9, color:'#99abb4' }}>After transition</div>
@@ -1868,7 +1844,7 @@ function EnergyRiskContent({ country, d }) {
       <div style={{ marginBottom:14 }}>
         <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:4 }}>
           <span style={{ fontSize:12, fontWeight:700, color:'#99abb4', textTransform:'uppercase', letterSpacing:'0.08em' }}>
-            ⚡ Energy Risk
+            <i className="ti-bolt" style={{ marginRight:5 }} /> Energy Risk
           </span>
           <span style={{ fontSize:10, fontWeight:700, color:sevColor,
             background:sevColor+'22', padding:'2px 8px', borderRadius:10, border:`1px solid ${sevColor}55` }}>
@@ -1948,9 +1924,9 @@ function EnergyRiskContent({ country, d }) {
       <div>
         <div style={{ fontSize:11, fontWeight:600, color:'#99abb4', textTransform:'uppercase',
           letterSpacing:'0.07em', marginBottom:10 }}>Recommended Increases to Close Gap</div>
-        <RecBar label="Renewables" color="#37c936" icon="🌱" addTwh={recs.renewables.add_twh} pct={recs.renewables.increase_pct} />
-        <RecBar label="Fossil Fuels" color="#f97316" icon="🔥" addTwh={recs.fossil.add_twh} pct={recs.fossil.increase_pct} />
-        <RecBar label="Nuclear" color="#7774e7" icon="⚛️" addTwh={recs.nuclear.add_twh} pct={recs.nuclear.increase_pct} />
+        <RecBar label="Renewables" color="#37c936" icon={<i className="ti-stats-up" />} addTwh={recs.renewables.add_twh} pct={recs.renewables.increase_pct} />
+        <RecBar label="Fossil Fuels" color="#f97316" icon={<i className="ti-alert" />} addTwh={recs.fossil.add_twh} pct={recs.fossil.increase_pct} />
+        <RecBar label="Nuclear" color="#7774e7" icon={<i className="ti-bolt" />} addTwh={recs.nuclear.add_twh} pct={recs.nuclear.increase_pct} />
         <div style={{ fontSize:10, color:'#72777a', marginTop:8, lineHeight:1.5,
           borderTop:'1px solid rgba(255,255,255,0.06)', paddingTop:8 }}>
           Recommendations weighted by current energy mix.<br/>
@@ -2089,13 +2065,13 @@ function EnergyMixBubble({ activeCountry }) {
       const showPinnedTooltip = (pt, x, y) => {
         tooltipEl.innerHTML = `
           <div style="font-weight:700;font-size:13px;color:${isDark?'#e0e6ed':'#354052'};margin-bottom:8px;border-bottom:1px solid ${isDark?'#313644':'#e6eaf0'};padding-bottom:6px">
-            📍 ${pt._country}
+            ${pt._country}
           </div>
           <div style="display:flex;flex-direction:column;gap:4px">
-            <div>🔋 Total Generation : <b>${pt._gen.toFixed(1)} TWh</b></div>
-            <div>🔴 Fossil           : <b>${pt._fossil.toFixed(1)} TWh (${pt._fossil_pct}%)</b></div>
-            <div>🟢 Renewables       : <b>${pt._renew.toFixed(1)} TWh (${pt._renew_pct}%)</b></div>
-            <div>🔵 Nuclear          : <b>${pt._nuclear.toFixed(1)} TWh (${pt._nuclear_pct}%)</b></div>
+            <div>Total Generation : <b>${pt._gen.toFixed(1)} TWh</b></div>
+            <div>Fossil           : <b>${pt._fossil.toFixed(1)} TWh (${pt._fossil_pct}%)</b></div>
+            <div>Renewables       : <b>${pt._renew.toFixed(1)} TWh (${pt._renew_pct}%)</b></div>
+            <div>Nuclear          : <b>${pt._nuclear.toFixed(1)} TWh (${pt._nuclear_pct}%)</b></div>
           </div>
         `
         // Position tooltip — keep it within bounds
@@ -2216,10 +2192,10 @@ function EnergyMixBubble({ activeCountry }) {
             ctx.beginPath(); ctx.moveTo(left, midPxY); ctx.lineTo(right, midPxY);  ctx.stroke()
             ctx.setLineDash([])
             const qLabels = [
-              { x: left + 12,  y: top + 18,    text: '🔴 Fossil Dominant',             align: 'left'  },
-              { x: right - 12, y: top + 18,    text: 'Mixed High Output 🟠',           align: 'right' },
-              { x: left + 12,  y: bottom - 10, text: '🟢 Renewables Leader',           align: 'left'  },
-              { x: right - 12, y: bottom - 10, text: 'Low Fossil High Renewables ✅',  align: 'right' },
+              { x: left + 12,  y: top + 18,    text: 'Fossil Dominant',             align: 'left'  },
+              { x: right - 12, y: top + 18,    text: 'Mixed High Output',           align: 'right' },
+              { x: left + 12,  y: bottom - 10, text: 'Renewables Leader',           align: 'left'  },
+              { x: right - 12, y: bottom - 10, text: 'Low Fossil & High Renewables',  align: 'right' },
             ]
             ctx.font = 'bold 11px Roboto, sans-serif'
             qLabels.forEach(l => {

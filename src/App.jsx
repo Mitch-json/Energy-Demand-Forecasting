@@ -2,7 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import Dashboard from './pages/Dashboard'
 import Charts from './pages/Charts'
 import DataTable from './pages/DataTable'
-import './styles/adminator.css'
+import './Styles/adminator.css'
 
 function App() {
   return (
