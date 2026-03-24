@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
 import Layout from '../components/Layout'
-import forecastData from '../data/electricity_forecast_clean.json'
+// forecastData is populated at runtime by fetching from the API.
+// All components reference this variable directly — no prop drilling needed.
+let forecastData = {}
 
 // ── Stat Card — .bd.bgc-white, peers.ai-sb.fxw-nw: sparkline left + pill right ─
 function StatCard({ title, trend, pillClass, sparkData, color }) {
@@ -2285,8 +2287,57 @@ function EnergyMixBubble({ activeCountry }) {
 
 
 // ── Main Dashboard Page ────────────────────────────────────────────────────────
+const API_URL = 'https://group12-model-api.onrender.com/forecast'
+
 export default function Dashboard() {
   const [activeCountry, setActiveCountry] = useState('United States')
+  const [dataReady, setDataReady] = useState(false)
+  const [error, setError] = useState(null)
+
+  useEffect(() => {
+    console.log('Fetching forecast data from:', API_URL)
+    fetch(API_URL)
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`)
+        return res.json()
+      })
+      .then((data) => {
+        console.log('Forecast data received:', {
+          countries: Object.keys(data).length,
+          sample: Object.keys(data).slice(0, 5),
+        })
+        forecastData = data
+        setDataReady(true)
+      })
+      .catch((err) => {
+        console.error('Failed to fetch forecast data:', err)
+        setError(err.message)
+      })
+  }, [])
+
+  if (error) {
+    return (
+      <Layout>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center',
+          height: 400, flexDirection: 'column', gap: 12, color: '#72777a' }}>
+          <i className="ti-alert" style={{ fontSize: 36, color: '#ef4444' }} />
+          <div style={{ fontSize: 16, fontWeight: 600 }}>Failed to load forecast data</div>
+          <div style={{ fontSize: 13, color: '#99abb4' }}>{error}</div>
+        </div>
+      </Layout>
+    )
+  }
+
+  if (!dataReady) {
+    return (
+      <Layout>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center',
+          height: 400, flexDirection: 'column', gap: 12, color: '#72777a' }}>
+          <div style={{ fontSize: 14 }}>Loading forecast data...</div>
+        </div>
+      </Layout>
+    )
+  }
 
   return (
     <Layout>
